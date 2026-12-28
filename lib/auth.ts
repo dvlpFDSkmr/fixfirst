@@ -3,7 +3,6 @@
 import jwt from "jsonwebtoken";
 import type { NextApiRequest } from "next";
 import { prisma } from "./prisma";
-import { tokenizeArgs } from "next/dist/server/lib/utils";
 
 const Cookie_name = "fixfirst_token";
 const JWT_SECRET = process.env.JWT_SECRET ?? "";
@@ -24,7 +23,7 @@ export async function getUser(req: NextApiRequest) {
     const token = req.cookies[Cookie_name] ?? "";
     const data = jwt.verify(token, JWT_SECRET) as { userId: number };
 
-    await prisma.user.findUnique({
+    return await prisma.user.findUnique({
       where: { id: data.userId },
       select: { id: true, name: true, email: true, role: true }, // no passwordhash
     });
