@@ -1,0 +1,65 @@
+// where will TS code be generated , who will generate & DB provider
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+    provider = "postgresql"
+}
+
+enum Role {
+    ADMIN
+    USER
+}
+
+enum Status {
+    OPEN
+    IN_PROGRESS
+    SOLVED
+}
+
+enum Priority {
+    LOW
+    MEDIUM
+    HIGH
+}
+
+model User {
+    id           Int       @id @default(autoincrement())
+    name         String
+    email        String    @unique
+    passwordhash String
+    role         Role      @default(USER)
+    createdAt    DateTime  @default(now())
+    ticket       Ticket[]
+    messages     Message[]
+}
+
+model Ticket {
+    id           Int       @id @default(autoincrement())
+    title        String
+    description  String
+    status       Status    @default(OPEN)
+    // category and priority chosen by admin
+    category     String?
+    priority     Priority?
+    aiSuggestion Json? // suggested by AI
+    createdAt    DateTime  @default(now())
+    userId       Int // whose ticket is this?
+    user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+    messages     Message[]
+}
+
+model Message {
+    id        Int      @id @default(autoincrement())
+    text      String
+    tickedId  Int
+    // who wrote the message UserId, and on which ticket : ticketId?
+    userId    Int
+    ticketId  Int
+    createdAt DateTime @default(now())
+    user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+    ticket    Ticket?  @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+}
