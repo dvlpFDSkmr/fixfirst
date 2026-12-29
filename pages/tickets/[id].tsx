@@ -30,6 +30,10 @@ export default function TicketPage() {
   const [me, setMe] = useState<Me | null>(null);
   const [ticket, setTicket] = useState<Ticket | null>(null);
   const [notFound, setNotFound] = useState(false);
+  const [error, setError] = useState("");
+  const [editing, setEditing] = useState(false);
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
 
   const url = `/api/tickets/${router.query.id}`;
 
@@ -45,7 +49,6 @@ export default function TicketPage() {
   useEffect(() => {
     async function start() {
       try {
-        // same URL as in pages/index.tsx, with / at the start
         const response = await send("GET", "/api/auth/me");
         setMe(response.user);
         loadTicket();
@@ -58,6 +61,32 @@ export default function TicketPage() {
     // before isReady is true, router.query.id is undefined
     if (router.isReady) start();
   }, [router.isReady]);
+
+  // copy the saved values into the form, then open it
+  function startEdit() {
+    if (!ticket) return;
+    setTitle(ticket.title);
+    setDescription(ticket.description);
+    setEditing(true);
+  }
+
+  async function handleSave(e: React.SubmitEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError("");
+    try {
+      await send("PATCH", url, { title, description });
+      setEditing(false);
+      loadTicket();
+    } catch (error) {
+      setError(error instanceof Error ? error.message : String(error));
+    }
+  }
+
+  async function handleDelete() {
+    if (!window.confirm("Delete this ticket?")) return;
+    await send("DELETE", url);
+    router.push("/");
+  }
 
   if (!me) return <main>Loading...</main>;
 
@@ -75,18 +104,47 @@ export default function TicketPage() {
 
   if (!ticket) return <main>Loading...</main>;
 
+  const isAdmin = me.role === "ADMIN";
+
   return (
     <main>
       <Header me={me} />
       <p>
         <Link href="/">Back</Link>
       </p>
+
       <h2>{ticket.title}</h2>
       <p>{ticket.description}</p>
       <p>Status: {ticket.status}</p>
       <p className={styles.small}>
         From {ticket.user.name}. {ticket.priority ? `${ticket.category}, ${ticket.priority}` : "Not reviewed yet"}
       </p>
+
+      {/* admin can not edit this */}
+      {!isAdmin && <button onClick={startEdit}>Edit</button>}
+      <button onClick={handleDelete}>Delete</button>
+
+      {editing && (
+        <form className={styles.box} onSubmit={handleSave}>
+          <h3>Edit ticket</h3>
+          <label>
+            Title
+            <input value={title} onChange={(e) => setTitle(e.target.value)} />
+          </label>
+          <label>
+            What happened?
+            <textarea value={description} onChange={(e) => setDescription(e.target.value)} />
+          </label>
+
+          <button type="submit">Save</button>
+          {/* type button to avoid submit */}
+          <button type="button" onClick={() => setEditing(false)}>
+            Cancel
+          </button>
+        </form>
+      )}
+
+      {error && <p className={styles.error}>{error}</p>}
     </main>
   );
 }
