@@ -1,18 +1,13 @@
 import { useRouter } from "next/router";
 import styles from "../styles/Header.module.css";
 import { send } from "@/lib/send";
-
-export interface Me {
-  id: number;
-  name: string;
-  role: "ADMIN" | "USER";
-}
+import type { Me } from "@/types";
 
 export default function Header({ me }: { me: Me }) {
   const router = useRouter();
 
   async function handleLogout() {
-    await send("POST", "api/auth/logout");
+    await send("POST", "/api/auth/logout");
     router.push("/login");
   }
   return (

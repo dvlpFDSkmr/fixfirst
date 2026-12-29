@@ -1,23 +1,18 @@
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
-import Header, { type Me } from "@/components/Header";
+import Header from "@/components/Header";
+import type { Me, TicketRow } from "@/types";
 import { send } from "@/lib/send";
 import styles from "../styles/Admin.module.css";
+import Status from "@/components/Status";
 
-interface Ticket {
-  id: number;
-  title: string;
-  status: string;
-  category: string | null;
-  priority: string | null;
-  user: { name: string };
-}
+
 
 export default function AdminPage() {
   const router = useRouter();
   const [me, setMe] = useState<Me | null>(null);
-  const [tickets, setTickets] = useState<Ticket[]>([]);
+  const [tickets, setTickets] = useState<TicketRow[]>([]);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
 
@@ -92,8 +87,8 @@ export default function AdminPage() {
               </td>
               <td>{ticket.user.name}</td>
               <td>{ticket.category}</td>
-              <td>{ticket.priority}</td>
-              <td>{ticket.status}</td>
+              <td className={ticket.priority === "HIGH" ? styles.high : ""}>{ticket.priority}</td>
+              <td><Status status={ticket.status} /></td>
             </tr>
           ))}
         </tbody>

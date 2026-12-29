@@ -1,11 +1,58 @@
+.columns {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 20px;
+  align-items: start;
+}
+
 .box {
   border: 1px solid #ccc;
-  padding: 12px;
-  margin: 12px 0;
+  padding: 16px;
+  margin-bottom: 20px;
 }
+
+.box h2,
+.small {
+  margin-top: 0;
+}
+
+.ai {
+  background: #e9f9e9;
+  border: 2px solid #235d23;
+  padding: 16px;
+  margin-top: 16px;
+}
+
+.aiButton {
+  font-size: 18px;
+  padding: 10px 20px;
+}
+
+.answer {
+  white-space: pre-line;
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.employee,
+.support {
+  padding: 8px;
+  margin: 0 0 6px;
+  white-space: pre-line;
+}
+
+.employee {
+  background: #eeeeee;
+}
+
+.support {
+  background: #dcebff;
+}
+
 .small {
   color: gray;
 }
+
 .error {
   color: red;
 }

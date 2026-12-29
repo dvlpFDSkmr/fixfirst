@@ -24,23 +24,18 @@ export default function Login() {
 
   return (
     <main>
-      <h2>Login form</h2>
-
       <form className={styles.box} onSubmit={handleLoginSubmit}>
-        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="...Email" />
-        <input
-          type="password"
-          value={password}
-          placeholder="...password"
-          onChange={(e) => setPassword(e.target.value)}
-        />
+        <h2>FixFirst Login</h2>
+        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" />
+        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" />
+
         {error && <p className={styles.error}>{error}</p>}
 
         <button type="submit">Login</button>
+        <p>
+          Not registered? <Link href="/register">Register</Link>
+        </p>
       </form>
-      <p>
-        Not regsitered? <Link href="./regsiter">Register</Link>
-      </p>
     </main>
   );
 }

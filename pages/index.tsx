@@ -1,23 +1,17 @@
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
-import type { Me } from "@/components/Header";
 import { send } from "@/lib/send";
-import Header from "@/components/Header";
 import styles from "../styles/Home.module.css";
 import Link from "next/link";
+import Header from "@/components/Header";
+import type { Me, TicketRow } from "@/types";
+import Status from "@/components/Status";
 
-export interface Ticket {
-  id: number;
-  title: string;
-  status: string;
-  category: string | null;
-  priority: string | null;
-}
 
 export default function MyTicketsPage() {
   const router = useRouter();
   const [me, setMe] = useState<Me | null>(null);
-  const [tickets, setTickets] = useState<Ticket[]>([]);
+  const [tickets, setTickets] = useState<TicketRow[]>([])
   const [loading, setLoading] = useState<boolean>(true);
   const [listError, setListError] = useState<string>("");
 
@@ -102,7 +96,7 @@ export default function MyTicketsPage() {
       {tickets.map((ticket) => (
         <div className={styles.box} key={ticket.id}>
           <Link href={`/tickets/${ticket.id}`}>{ticket.title}</Link>
-          <div>Status : {ticket.status}</div>
+         <Status status={ticket.status} />
 
           <div className={styles.small}>
             {ticket.priority ? `${ticket.category}, ${ticket.priority}` : "Not reviewed yet"}

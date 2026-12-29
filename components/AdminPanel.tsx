@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { send } from "@/lib/send";
-import type { Ticket } from "@/pages/tickets/[id]";
+import type { Ticket } from "@/types";
 import styles from "@/styles/Ticket.module.css";
 
 interface Props {
@@ -25,7 +25,7 @@ export default function AdminPanel({ ticket, onSaved }: Props) {
   }
   return (
     <form className={styles.box} onSubmit={handleSave}>
-      <h3>Admin decision</h3>
+      <h2>Decision (only support sees this)</h2>
       <label>
         Type
         <select value={category} onChange={(event) => setCategory(event.target.value)}>

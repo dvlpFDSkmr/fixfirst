@@ -1,0 +1,17 @@
+.OPEN,
+.IN_PROGRESS,
+.SOLVED {
+  padding: 2px 8px;
+}
+
+.OPEN {
+  background: #ffe0e0;
+}
+
+.IN_PROGRESS {
+  background: #fff3c4;
+}
+
+.SOLVED {
+  background: #d9f2d9;
+}

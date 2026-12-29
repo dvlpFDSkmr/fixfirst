@@ -11,3 +11,8 @@
 .error {
   color: red;
 }
+
+.high {
+  color: #c00000;
+  font-weight: bold;
+}

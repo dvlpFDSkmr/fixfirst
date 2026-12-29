@@ -1,40 +1,23 @@
-import Header from "@/components/Header";
-import type { Me } from "@/components/Header";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
+import AdminPanel from "@/components/AdminPanel";
+import AiHelp from "@/components/AiHelp";
+import Chat from "@/components/Chat";
+import EditForm from "@/components/EditForm";
+import Header from "@/components/Header";
 import { send } from "@/lib/send";
 import styles from "@/styles/Ticket.module.css";
-
-import AdminPanel from "@/components/AdminPanel";
-
-interface Message {
-  id: number;
-  text: string;
-  user: { name: string; role: string };
-}
-
-export interface Ticket {
-  id: number;
-  title: string;
-  description: string;
-  status: string;
-  category: string | null;
-  priority: string | null;
-  user: { name: string };
-  messages: Message[];
-}
+import type { Me, Ticket } from "@/types";
+import Status from "@/components/Status";
 
 export default function TicketPage() {
   const router = useRouter();
   const [me, setMe] = useState<Me | null>(null);
   const [ticket, setTicket] = useState<Ticket | null>(null);
   const [notFound, setNotFound] = useState(false);
-  const [error, setError] = useState("");
   const [editing, setEditing] = useState(false);
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [text, setText] = useState("");
+  const [text, setText] = useState(""); // the message box, the AI can fill it too
 
   const url = `/api/tickets/${router.query.id}`;
 
@@ -50,38 +33,15 @@ export default function TicketPage() {
   useEffect(() => {
     async function start() {
       try {
-        const response = await send("GET", "/api/auth/me");
-        setMe(response.user);
+        const data = await send("GET", "/api/auth/me");
+        setMe(data.user);
         loadTicket();
       } catch {
-        // not logged in
-        router.push("/login");
+        router.push("/login"); // not logged in
       }
     }
-
-    // before isReady is true, router.query.id is undefined
-    if (router.isReady) start();
+    if (router.isReady) start(); // before that, the id is not known
   }, [router.isReady]);
-
-  // copy the saved values into the form, then open it
-  function startEdit() {
-    if (!ticket) return;
-    setTitle(ticket.title);
-    setDescription(ticket.description);
-    setEditing(true);
-  }
-
-  async function handleSave(e: React.SubmitEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setError("");
-    try {
-      await send("PATCH", url, { title, description });
-      setEditing(false);
-      loadTicket();
-    } catch (error) {
-      setError(error instanceof Error ? error.message : String(error));
-    }
-  }
 
   async function handleDelete() {
     if (!window.confirm("Delete this ticket?")) return;
@@ -89,32 +49,18 @@ export default function TicketPage() {
     router.push("/");
   }
 
-  async function handleSend(e: React.SubmitEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setError("");
-    try {
-      await send("POST", `${url}/messages`, { text });
-      setText("");
-      loadTicket();
-    } catch (error) {
-      setError(error instanceof Error ? error.message : String(error));
-    }
+  function handleSaved() {
+    setEditing(false);
+    loadTicket();
   }
 
   if (!me) return <main>Loading...</main>;
-
-  // must come before !ticket, because ticket stays null after a 404
-  if (notFound) {
+  if (notFound)
     return (
       <main>
-        <Header me={me} />
-        <h2>Ticket not found</h2>
-        <p>This ticket does not exist, or it is not yours.</p>
-        <Link href="/">Back to my tickets</Link>
+        Ticket not found. <Link href="/">Back</Link>
       </main>
     );
-  }
-
   if (!ticket) return <main>Loading...</main>;
 
   const isAdmin = me.role === "ADMIN";
@@ -126,57 +72,33 @@ export default function TicketPage() {
         <Link href="/">Back</Link>
       </p>
 
-      <h2>{ticket.title}</h2>
-      <p>{ticket.description}</p>
-      <p>Status: {ticket.status}</p>
-      <p className={styles.small}>
-        From {ticket.user.name}. {ticket.priority ? `${ticket.category}, ${ticket.priority}` : "Not reviewed yet"}
-      </p>
+      <div className={styles.columns}>
+        <div>
+          <section className={styles.box}>
+            <p className={styles.small}>Problem reported by {ticket.user.name}</p>
+            <h2>{ticket.title}</h2>
+            <p>{ticket.description}</p>
+            <p>
+              <b>Status:</b> <Status status={ticket.status} />
+            </p>
+            {ticket.priority && (
+              <p>
+                <b>Type:</b> {ticket.category}, <b>Priority:</b> {ticket.priority}
+              </p>
+            )}
 
-      {/* admin can not edit this */}
-      {!isAdmin && <button onClick={startEdit}>Edit</button>}
-      <button onClick={handleDelete}>Delete</button>
+            {!isAdmin && <button onClick={() => setEditing(true)}>Edit</button>}
+            <button onClick={handleDelete}>Delete</button>
+            {editing && <EditForm ticket={ticket} onSaved={handleSaved} onCancel={() => setEditing(false)} />}
 
-      {editing && (
-        <form className={styles.box} onSubmit={handleSave}>
-          <h3>Edit ticket</h3>
-          <label>
-            Title
-            <input value={title} onChange={(e) => setTitle(e.target.value)} />
-          </label>
-          <label>
-            What happened?
-            <textarea value={description} onChange={(e) => setDescription(e.target.value)} />
-          </label>
+            <AiHelp ticketId={ticket.id} isAdmin={isAdmin} onUse={setText} />
+          </section>
 
-          <button type="submit">Save</button>
-          {/* type button to avoid submit */}
-          <button type="button" onClick={() => setEditing(false)}>
-            Cancel
-          </button>
-        </form>
-      )}
-
-     {isAdmin && <AdminPanel ticket={ticket} onSaved={loadTicket} />}
-
-      {error && <p className={styles.error}>{error}</p>}
-
-      {/* Show the messages */}
-      <h3>Messages</h3>
-      {ticket.messages.length === 0 && <p>No messages yet.</p>}
-      {ticket.messages.map((message) => (
-        <div className={styles.box} key={message.id}>
-          <b>{message.user.role === "ADMIN" ? "Support" : message.user.name}</b>
-          <div>{message.text}</div>
+          {isAdmin && <AdminPanel ticket={ticket} onSaved={loadTicket} />}
         </div>
-      ))}
-      <form onSubmit={handleSend}>
-        <label>
-          Your message
-          <textarea value={text} onChange={(event) => setText(event.target.value)} />
-        </label>
-        <button type="submit">Send</button>
-      </form>
+
+        <Chat ticket={ticket} me={me} text={text} setText={setText} onSent={loadTicket} />
+      </div>
     </main>
   );
 }
