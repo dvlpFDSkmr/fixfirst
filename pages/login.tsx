@@ -28,7 +28,12 @@ export default function Login() {
 
       <form className={styles.box} onSubmit={handleLoginSubmit}>
         <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="...Email" />
-        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        <input
+          type="password"
+          value={password}
+          placeholder="...password"
+          onChange={(e) => setPassword(e.target.value)}
+        />
         {error && <p className={styles.error}>{error}</p>}
 
         <button type="submit">Login</button>
