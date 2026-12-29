@@ -7,8 +7,6 @@ import { send } from "@/lib/send";
 import styles from "../styles/Admin.module.css";
 import Status from "@/components/Status";
 
-
-
 export default function AdminPage() {
   const router = useRouter();
   const [me, setMe] = useState<Me | null>(null);
@@ -57,7 +55,7 @@ export default function AdminPage() {
     <main>
       <Header me={me} />
 
-      <h2>All tickets</h2>
+      <h2>All reported problems</h2>
       <label>
         Status
         <select value={status} onChange={(event) => setStatus(event.target.value)}>
@@ -73,7 +71,7 @@ export default function AdminPage() {
         <thead>
           <tr>
             <th>Title</th>
-            <th>Employee</th>
+            <th>Worker</th>
             <th>Type</th>
             <th>Priority</th>
             <th>Status</th>
@@ -88,7 +86,9 @@ export default function AdminPage() {
               <td>{ticket.user.name}</td>
               <td>{ticket.category}</td>
               <td className={ticket.priority === "HIGH" ? styles.high : ""}>{ticket.priority}</td>
-              <td><Status status={ticket.status} /></td>
+              <td>
+                <Status status={ticket.status} />
+              </td>
             </tr>
           ))}
         </tbody>

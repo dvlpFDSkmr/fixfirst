@@ -13,6 +13,7 @@ export default function AdminPanel({ ticket, onSaved }: Props) {
   const [priority, setPriority] = useState(ticket.priority ?? "");
   const [status, setStatus] = useState(ticket.status);
   const [error, setError] = useState("");
+  
   async function handleSave(event: FormEvent) {
     event.preventDefault();
     setError("");
@@ -30,10 +31,11 @@ export default function AdminPanel({ ticket, onSaved }: Props) {
         Type
         <select value={category} onChange={(event) => setCategory(event.target.value)}>
           <option value="">Choose</option>
-          <option>Hardware</option>
-          <option>Software</option>
-          <option>Network</option>
-          <option>Account</option>
+          <option>Machine</option>
+          <option>Electrical</option>
+          <option>Water</option>
+          <option>Safety</option>
+          <option>Computer</option>
           <option>Other</option>
         </select>
       </label>

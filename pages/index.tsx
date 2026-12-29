@@ -7,11 +7,10 @@ import Header from "@/components/Header";
 import type { Me, TicketRow } from "@/types";
 import Status from "@/components/Status";
 
-
 export default function MyTicketsPage() {
   const router = useRouter();
   const [me, setMe] = useState<Me | null>(null);
-  const [tickets, setTickets] = useState<TicketRow[]>([])
+  const [tickets, setTickets] = useState<TicketRow[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [listError, setListError] = useState<string>("");
 
@@ -68,11 +67,14 @@ export default function MyTicketsPage() {
   return (
     <main>
       <Header me={me} />
-      <h2>New Ticket</h2>
+      <p className={styles.warning}>
+        ⚠️ <b>Danger?</b> Do not wait for a reply here. Stop the machine, stay away and call your supervisor.
+      </p>
+      <h2>Report a problem</h2>
       <form onSubmit={handleFormSubmit}>
         <label>
           Title
-          <input type="text" value={title} placeholder="...title" onChange={(e) => setTitle(e.target.value)} />
+          <input type="text" value={title} placeholder="...Example: Conveyor belt 2 stopped" onChange={(e) => setTitle(e.target.value)} />
         </label>
 
         <label>
@@ -80,12 +82,12 @@ export default function MyTicketsPage() {
           <input
             type="text"
             value={description}
-            placeholder="...Description"
+            placeholder="...Which machine, where, and since when?"
             onChange={(e) => setDescription(e.target.value)}
           />
         </label>
         {formError && <p className={styles.error}>{formError}</p>}
-        <button type="submit">Create ticket</button>
+        <button type="submit">Send report</button>
       </form>
 
       <h2>My Tickets</h2>
@@ -96,7 +98,7 @@ export default function MyTicketsPage() {
       {tickets.map((ticket) => (
         <div className={styles.box} key={ticket.id}>
           <Link href={`/tickets/${ticket.id}`}>{ticket.title}</Link>
-         <Status status={ticket.status} />
+          <Status status={ticket.status} />
 
           <div className={styles.small}>
             {ticket.priority ? `${ticket.category}, ${ticket.priority}` : "Not reviewed yet"}

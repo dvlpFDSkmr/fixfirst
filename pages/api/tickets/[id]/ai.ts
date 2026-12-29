@@ -13,13 +13,15 @@ export default withUser(async (req, res, user) => {
   const ticket = await findTicket(req.query.id, user);
   if (!ticket) return res.status(404).json({ error: "Ticket not found" });
 
-  let task = "Give the employee 3 short steps to try, as a numbered list. No greeting and no closing line.";
+  let task =
+    "Give the worker 3 short and safe checks as a numbered list. No greeting and no closing line. " +
+    "If there may be danger (electricity, fire, gas, moving parts), only say: stop, stay away and call the maintenance team.";
 
-  if (user.role === "ADMIN") {
-    task = "Write a very short, friendly reply from support to the employee.";
-  }
+if (user.role === "ADMIN") {
+  task = "Write a small reply from the maintenance team to the worker in 2-4 short sentences.";
+}
 
-  const prompt = `You help an office IT support team. ${task} Answer in plain text.
+  const prompt = `You help the maintenance team of a small factory. ${task} Answer in plain text.
 Title: ${ticket.title}
 Problem: ${ticket.description}`;
 
