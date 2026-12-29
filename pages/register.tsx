@@ -17,7 +17,7 @@ export default function Register() {
 
     try {
       await send("POST", "/api/auth/register", { name, email, password });
-      router.push("/");
+      router.push("/login");
     } catch (error) {
       setError(error instanceof Error ? error.message : String(error));
     }

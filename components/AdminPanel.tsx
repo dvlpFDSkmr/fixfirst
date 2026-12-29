@@ -13,7 +13,7 @@ export default function AdminPanel({ ticket, onSaved }: Props) {
   const [priority, setPriority] = useState(ticket.priority ?? "");
   const [status, setStatus] = useState(ticket.status);
   const [error, setError] = useState("");
-  
+
   async function handleSave(event: FormEvent) {
     event.preventDefault();
     setError("");
@@ -26,7 +26,7 @@ export default function AdminPanel({ ticket, onSaved }: Props) {
   }
   return (
     <form className={styles.box} onSubmit={handleSave}>
-      <h2>Decision (only support sees this)</h2>
+      <h2>Decision (only maintenance sees this)</h2>
       <label>
         Type
         <select value={category} onChange={(event) => setCategory(event.target.value)}>

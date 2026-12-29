@@ -1,40 +1,200 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/pages/api-reference/create-next-app).
+# FixFirst
 
-## Getting Started
+<p>
+  <img src="https://skillicons.dev/icons?i=react,nextjs,ts,nodejs,postgres,prisma,css,github,vscode" alt="Tech stack: React, Next.js, TypeScript, Node.js, PostgreSQL, Prisma, CSS, GitHub, VS Code" />
+</p>
 
-First, run the development server:
+<p>
+  <img src="https://img.shields.io/badge/Google_Gemini-4A6CF7?style=for-the-badge&logo=googlegemini&logoColor=white" alt="Google Gemini" />
+  <img src="https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white" alt="JSON Web Tokens" />
+</p>
+
+A full-stack maintenance desk for a small factory. A worker reports a problem, an AI suggests the first safe checks, and the maintenance team decides the priority, replies and closes it.
+
+I built FixFirst to learn how to control who can see and change what. Every request is checked on the server, because hiding a button in the browser protects nothing.
+
+## Features
+
+- **Report a problem:** a worker writes a title and what happened, and can edit or delete the report later
+- **Ask AI for help:** 3 short and safe checks for the worker
+- **AI reply for the admin:** a draft for the maintenance team, sent only when a person presses Send
+- **Chat on every ticket** between the worker and the maintenance team
+- **Admin list** of all reported problems, with a status filter
+- **Admin decision:** type, priority and status, with a colour for each status
+- **Private data:** each worker only sees their own tickets
+- **Works without the AI:** if it doesn't answer, reports, chat and decisions still work
+
+## Technologies used
+
+- **Next.js** (Pages Router): pages and API routes
+- **React**: components, state and forms
+- **TypeScript**: types for the whole project
+- **CSS Modules**: one small style file per page
+- **PostgreSQL**: database
+- **Prisma**: ORM, schema and migrations
+- **Google Gemini**, through the `openai` package: AI help and draft replies
+- **JSON Web Tokens (jsonwebtoken)** in an HTTP-only cookie: login sessions
+- **bcryptjs**: password hashing
+
+## How a ticket works
+
+```mermaid
+flowchart LR
+    A[Worker reports a problem] --> B[(Saved in PostgreSQL)]
+    B --> C[Worker asks AI for first checks]
+    B --> D[Admin sees it in the list]
+    D --> E[Admin sets type, priority, status]
+    D --> F[Admin replies, with an AI draft if needed]
+    E --> G[Worker sees the new status]
+    F --> G
+```
+
+1. A worker reports a problem. It starts as `OPEN`.
+2. The worker can ask the AI for first checks while waiting.
+3. The admin opens the ticket, chooses the type, the priority and the status, and replies in the chat.
+4. The worker sees the reply and the new status.
+
+| Status | Meaning |
+|---|---|
+| `OPEN` | Nobody has started yet |
+| `IN_PROGRESS` | The maintenance team is working on it |
+| `SOLVED` | Done |
+
+The AI never decides anything. It only writes text, and that text is not saved unless a person sends it.
+
+## Who can do what
+
+| Action | Worker | Admin |
+|---|---|---|
+| Report a problem | yes | no |
+| See a ticket | only their own | all |
+| Edit the title and description | only their own | no |
+| Delete a ticket | only their own | all |
+| Write in the chat | only on their own tickets | on all tickets |
+| Set type, priority and status | no | yes |
+
+## Security
+
+- **Ownership checks:** every ticket route uses one function, `findTicket`. Someone else's ticket returns `404`, so its existence isn't revealed.
+- **Admin routes:** a worker gets `403`, even when calling the API directly.
+- **No self-made admins:** a `role` sent in the request body is ignored.
+- **HTTP-only cookie:** page JavaScript can't read the login token.
+- **Hashed passwords:** only the bcrypt hash is stored, and it is never sent to the browser.
+- **Server-only API key:** the Gemini key never reaches the browser.
+
+### Access control tests
+
+I attacked my own app with these requests:
+
+| Attack | Result |
+|---|---|
+| Open, edit or delete another worker's ticket | `404` |
+| Get everyone's tickets from the list | only your own |
+| Use the admin route as a worker | `403` |
+| Send `"role": "ADMIN"` in the body | ignored |
+| Ask the AI about another worker's ticket | `404` |
+
+## Getting started
+
+### Requirements
+
+- Node.js 22.13 or newer
+- PostgreSQL running locally
+- A free Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey)
+
+### Setup
+
+```bash
+git clone https://github.com/<your-username>/fixfirst.git
+cd fixfirst
+npm install
+```
+
+Create a `.env` file in the project root:
+
+```env
+DATABASE_URL="postgresql://postgres:<password>@localhost:5432/fixfirst?schema=public"
+JWT_SECRET="<a long random string>"
+
+AI_API_KEY="<your Gemini API key>"
+AI_BASE_URL="https://generativelanguage.googleapis.com/v1beta/openai/"
+AI_MODEL="gemini-3.5-flash-lite"
+```
+
+Create the database tables, generate the Prisma client and add the demo data:
+
+```bash
+npx prisma migrate dev
+npx prisma generate
+npx prisma db seed
+```
+
+Start the app:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 and create an account, or use a demo account:
 
-You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@fixfirst.com` | `admin123` |
+| Worker | `dev@fixfirst.com` | `dev12345` |
+| Worker | `kabir@fixfirst.com` | `kabir123` |
 
-[API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+These accounts are only for local testing. New accounts are always workers. The admin comes from the seed.
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) instead of React pages.
+### If the AI doesn't answer
 
-This project uses [`next/font`](https://nextjs.org/docs/pages/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Free Gemini models are sometimes busy (`503`) or reach their limit (`429`). Wait a few minutes, or set `AI_MODEL` to another model and restart the app. Everything else keeps working.
 
-## Learn More
+## API
 
-To learn more about Next.js, take a look at the following resources:
+| Method | Route | Who can use it | Description |
+|---|---|---|---|
+| `POST` | `/api/auth/register` | anyone | Create a worker account |
+| `POST` | `/api/auth/login` | anyone | Log in and receive the auth cookie |
+| `POST` | `/api/auth/logout` | anyone | Clear the auth cookie |
+| `GET` | `/api/auth/me` | logged in | Current user |
+| `PATCH` | `/api/auth/me` | logged in | Change your name |
+| `GET` | `/api/tickets` | logged in | Your tickets, or all for an admin. Filter: `?status=OPEN` |
+| `POST` | `/api/tickets` | worker | Report a problem |
+| `GET` | `/api/tickets/:id` | owner, admin | One ticket with its messages |
+| `PATCH` | `/api/tickets/:id` | owner | Change the title and description |
+| `DELETE` | `/api/tickets/:id` | owner, admin | Delete a ticket and its messages |
+| `POST` | `/api/tickets/:id/messages` | owner, admin | Write in the chat |
+| `POST` | `/api/tickets/:id/ai` | owner, admin | Ask the AI |
+| `PATCH` | `/api/admin/tickets/:id` | admin | Set type, priority and status |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn-pages-router) - an interactive Next.js tutorial.
+Errors use the same shape:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```json
+{ "error": "Ticket not found" }
+```
 
-## Deploy on Vercel
+## Project structure
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/pages/building-your-application/deploying) for more details.
+```
+fixfirst/
+├── components/        Header, Status, EditForm, AiHelp, Chat, AdminPanel
+├── lib/
+│   ├── auth.ts            login cookie and current user
+│   ├── middleware.ts      withUser and withAdmin
+│   ├── ticket.ts          findTicket and the allowed values
+│   ├── askAi.ts           Gemini call
+│   ├── send.ts            requests from the browser
+│   └── prisma.ts          database client
+├── pages/
+│   ├── api/
+│   │   ├── auth/          register, login, logout, me
+│   │   ├── tickets/       index, [id], messages, ai
+│   │   └── admin/         tickets/[id]
+│   ├── tickets/[id].tsx   one ticket
+│   ├── index.tsx          a worker's own tickets
+│   ├── admin.tsx          all tickets
+│   └── login.tsx, register.tsx
+├── prisma/            schema.prisma, seed.ts, migrations
+├── styles/            globals.css and CSS Modules
+└── types/             shared types
+```

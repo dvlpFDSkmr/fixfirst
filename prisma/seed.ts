@@ -17,7 +17,7 @@ async function main() {
     data: {
       name: "Admin",
       email: "admin@fixfirst.com",
-      passwordhash: await bcrypt.hash("admin", 10),
+      passwordhash: await bcrypt.hash("admin123", 10),
       role: "ADMIN",
     },
   });
@@ -27,7 +27,7 @@ async function main() {
     data: {
       name: "Dev",
       email: "dev@fixfirst.com",
-      passwordhash: await bcrypt.hash("dev123", 10),
+      passwordhash: await bcrypt.hash("dev12345", 10),
       ticket: {
         create: [
           {

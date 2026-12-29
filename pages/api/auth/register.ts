@@ -26,6 +26,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const passwordhash = await bcrypt.hash(password, 10);
   const newUser = await prisma.user.create({
     data: { name: name.trim(), email: cleanEmail, passwordhash },
+    select: { id: true, name: true, email: true, role: true },
   });
 
   return res.status(201).json({ newUser });

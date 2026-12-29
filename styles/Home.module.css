@@ -9,3 +9,9 @@
 .error {
   color: red;
 }
+
+.warning {
+  background: #fff3c4;
+  border-left: 6px solid #f5b800;
+  padding: 10px;
+}

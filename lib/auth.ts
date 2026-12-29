@@ -11,11 +11,11 @@ const WEEK = 60 * 60 * 24 * 7;
 export function loginCookie(userId: number): string {
   const token = jwt.sign({ userId }, JWT_SECRET, { expiresIn: WEEK });
   // SameSite=Lax :: another website can not post in our name
-  // HttpPnly :: can not be accesed via JS
-  return `${Cookie_name} = ${token}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${WEEK}`;
+  // HttpOnly :: JavaScript in the browser can not read it
+  return `${Cookie_name}=${token}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${WEEK}`;
 }
 
-export const logoutCookie = `${Cookie_name} =; HttpOnly; Path=/; SameSite=Lax; Max-Age=0`;
+export const logoutCookie = `${Cookie_name}=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0`;
 
 // taking token from cookie & check it
 export async function getUser(req: NextApiRequest) {

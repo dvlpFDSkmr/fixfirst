@@ -1,7 +1,7 @@
 import { prisma } from "./prisma";
 import type { User } from "./middleware";
 
-export const CATEGORIES = ["Machine", "Electrical", "Water", "Safety", "Software", "Other"];
+export const CATEGORIES = ["Machine", "Electrical", "Water", "Safety", "Computer", "Other"];
 export const PRIORITIES = ["LOW", "MEDIUM", "HIGH"];
 export const STATUS = ["OPEN", "IN_PROGRESS", "SOLVED"];
 
@@ -33,3 +33,5 @@ export async function findTicket(idFromUrl: unknown, user: User) {
 
   return ticket;
 }
+
+
