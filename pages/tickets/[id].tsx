@@ -34,6 +34,7 @@ export default function TicketPage() {
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [text, setText] = useState("");
 
   const url = `/api/tickets/${router.query.id}`;
 
@@ -86,6 +87,18 @@ export default function TicketPage() {
     if (!window.confirm("Delete this ticket?")) return;
     await send("DELETE", url);
     router.push("/");
+  }
+
+  async function handleSend(e: React.SubmitEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError("");
+    try {
+      await send("POST", `${url}/messages`, { text });
+      setText("");
+      loadTicket();
+    } catch (error) {
+      setError(error instanceof Error ? error.message : String(error));
+    }
   }
 
   if (!me) return <main>Loading...</main>;
@@ -145,6 +158,23 @@ export default function TicketPage() {
       )}
 
       {error && <p className={styles.error}>{error}</p>}
+
+      {/* Show the messages */}
+      <h3>Messages</h3>
+      {ticket.messages.length === 0 && <p>No messages yet.</p>}
+      {ticket.messages.map((message) => (
+        <div className={styles.box} key={message.id}>
+          <b>{message.user.role === "ADMIN" ? "Support" : message.user.name}</b>
+          <div>{message.text}</div>
+        </div>
+      ))}
+      <form onSubmit={handleSend}>
+        <label>
+          Your message
+          <textarea value={text} onChange={(event) => setText(event.target.value)} />
+        </label>
+        <button type="submit">Send</button>
+      </form>
     </main>
   );
 }

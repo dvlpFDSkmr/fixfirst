@@ -36,6 +36,7 @@ export async function findTicket(idFromUrl: unknown, user: User) {
 
   if (!findTicket) return null;
   // only admins are allowed to open everyone's ticket
+  // it says if user is not admin and trying to access another user's id return null
   if (user.role !== "ADMIN" && findTicket.userId !== user.id) {
     return null;
   }

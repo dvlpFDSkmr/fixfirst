@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { findTicket } from "@/lib/ticket";
 
 export default withUser(async (req, res, user) => {
-  if (req.method !== " POST ") return res.status(405).json({ error: "Method not allowed" });
+  if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
 
   const ticket = await findTicket(req.query.id, user);
   if (!ticket) return res.status(404).json({ error: "Ticket not found" });
