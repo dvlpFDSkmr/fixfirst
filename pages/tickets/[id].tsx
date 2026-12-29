@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { send } from "@/lib/send";
-import type { Suggestion } from "@/lib/ticket";
 import styles from "@/styles/Ticket.module.css";
+
+import AdminPanel from "@/components/AdminPanel";
 
 interface Message {
   id: number;
@@ -22,7 +23,6 @@ export interface Ticket {
   priority: string | null;
   user: { name: string };
   messages: Message[];
-  aiSuggestion: Suggestion | null;
 }
 
 export default function TicketPage() {
@@ -156,6 +156,8 @@ export default function TicketPage() {
           </button>
         </form>
       )}
+
+     {isAdmin && <AdminPanel ticket={ticket} onSaved={loadTicket} />}
 
       {error && <p className={styles.error}>{error}</p>}
 

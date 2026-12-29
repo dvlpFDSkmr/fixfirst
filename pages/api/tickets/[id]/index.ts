@@ -1,17 +1,13 @@
 // Return one ticket, only to those allowed.
 import { withUser } from "@/lib/middleware";
 import { prisma } from "@/lib/prisma";
-import { findTicket, visibleSuggestion } from "@/lib/ticket";
+import { findTicket } from "@/lib/ticket";
 
 export default withUser(async (req, res, user) => {
   const ticket = await findTicket(req.query.id, user);
   if (!ticket) return res.status(404).json({ error: "Ticket not found." });
 
-  if (req.method === "GET") {
-    // only get visible part as per user role
-    const aiSuggestion = visibleSuggestion(ticket.aiSuggestion, user);
-    return res.status(200).json({ ticket: { ...ticket, aiSuggestion } });
-  }
+  if (req.method === "GET") return res.status(200).json({ ticket });
 
   // change text
   if (req.method === "PATCH") {
