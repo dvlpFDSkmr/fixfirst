@@ -55,8 +55,7 @@ model Ticket {
 model Message {
     id        Int      @id @default(autoincrement())
     text      String
-    tickedId  Int
-    // who wrote the message UserId, and on which ticket : ticketId?
+    // who wrote the message UserId, and on which ticket : ticketId
     userId    Int
     ticketId  Int
     createdAt DateTime @default(now())
