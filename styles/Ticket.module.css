@@ -1,0 +1,11 @@
+.box {
+  border: 1px solid #ccc;
+  padding: 12px;
+  margin: 12px 0;
+}
+.small {
+  color: gray;
+}
+.error {
+  color: red;
+}
