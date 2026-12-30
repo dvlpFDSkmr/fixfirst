@@ -31,8 +31,12 @@ export default withUser(async (req, res, user) => {
   }
 
   if (req.method === "DELETE") {
-    await prisma.ticket.delete({ where: { id: ticket.id } });
-    return res.status(200).json({ message: "Deleted" });
+    if (req.method === "DELETE") {
+      if (user.role === "ADMIN") return res.status(403).json({ error: "Admins can not delete tickets" });
+
+      await prisma.ticket.delete({ where: { id: ticket.id } });
+      return res.status(200).json({ message: "Deleted" });
+    }
   }
 
   return res.status(405).json({ error: "Method not allowed" });

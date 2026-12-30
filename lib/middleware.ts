@@ -4,12 +4,18 @@ import { getUser } from "./auth";
 
 // we can not guess getUser return type so we have to read from that function only
 // getuser is an async function
-export type User = NonNullable<Awaited<ReturnType<typeof getUser>>>;
+export interface User {
+  id: number;
+  name: string;
+  email: string;
+  role: "USER" | "ADMIN";
+}
 type Handler = (req: NextApiRequest, res: NextApiResponse, user: User) => unknown;
 
 // user check
 export function withUser(handler: Handler) {
   return async (req: NextApiRequest, res: NextApiResponse) => {
+    // cookie se user nikalo
     const fetchedUser = await getUser(req);
     if (!fetchedUser) {
       return res.status(401).json({ error: "Please log in" });

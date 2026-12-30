@@ -88,7 +88,7 @@ export default function TicketPage() {
             )}
 
             {!isAdmin && <button onClick={() => setEditing(true)}>Edit</button>}
-            <button onClick={handleDelete}>Delete</button>
+            {!isAdmin && <button onClick={handleDelete}>Delete</button>}
             {editing && <EditForm ticket={ticket} onSaved={handleSaved} onCancel={() => setEditing(false)} />}
 
             <AiHelp ticketId={ticket.id} isAdmin={isAdmin} onUse={setText} />

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import React, { useState } from "react";
 import { send } from "@/lib/send";
 import type { Ticket } from "@/types";
 import styles from "@/styles/Ticket.module.css";
@@ -14,7 +14,7 @@ export default function AdminPanel({ ticket, onSaved }: Props) {
   const [status, setStatus] = useState(ticket.status);
   const [error, setError] = useState("");
 
-  async function handleSave(event: FormEvent) {
+  async function handleSave(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     try {
